@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Desi Calculator 🧮</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .calculator {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .display {
+      background: rgba(0,0,0,0.6);
+      color: white;
+      font-size: 2.8rem;
+      text-align: right;
+      padding: 25px 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      min-height: 80px;
+      word-wrap: break-word;
+      word-break: break-all;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    button {
+      font-size: 1.5rem;
+      padding: 20px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      backdrop-filter: blur(5px);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .operator {
+      background: rgba(255, 193, 7, 0.35);
+    }
+
+    .equal {
+      background: #4caf50;
+      grid-column: span 2;
+      font-weight: bold;
+    }
+
+    .clear {
+      background: #f44336;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 15px;
+      font-size: 2rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <h1>Desi Calculator 🔥</h1>
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button onclick="deleteLast()">DEL</button>
+      <button class="operator" onclick="appendToDisplay('/')">÷</button>
+
+      <button onclick="appendToDisplay('7')">7</button>
+      <button onclick="appendToDisplay('8')">8</button>
+      <button onclick="appendToDisplay('9')">9</button>
+      <button class="operator" onclick="appendToDisplay('*')">×</button>
+
+      <button onclick="appendToDisplay('4')">4</button>
+      <button onclick="appendToDisplay('5')">5</button>
+      <button onclick="appendToDisplay('6')">6</button>
+      <button class="operator" onclick="appendToDisplay('-')">-</button>
+
+      <button onclick="appendToDisplay('1')">1</button>
+      <button onclick="appendToDisplay('2')">2</button>
+      <button onclick="appendToDisplay('3')">3</button>
+      <button class="operator" onclick="appendToDisplay('+')">+</button>
+
+      <button class="zero" onclick="appendToDisplay('0')">0</button>
+      <button onclick="appendToDisplay('.')">.</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+
+    function appendToDisplay(value) {
+      if (display.innerText === '0' && value !== '.') {
+        display.innerText = value;
+      } else {
+        display.innerText += value;
+      }
+    }
+
+    function clearDisplay() {
+      display.innerText = '0';
+    }
+
+    function deleteLast() {
+      if (display.innerText.length > 1) {
+        display.innerText = display.innerText.slice(0, -1);
+      } else {
+        display.innerText = '0';
+      }
+    }
+
+    function calculate() {
+      try {
+        //安全な方法でevalを使う（実運用ではもっと厳密にチェックした方が良い）
+        let result = eval(display.innerText
+          .replace('×', '*')
+          .replace('÷', '/')
+        );
+        
+        // 小数点以下が.000なら整数表示
+        if (Number.isInteger(result)) {
+          display.innerText = result;
+        } else {
+          display.innerText = result.toFixed(4).replace(/\.?0+$/, '');
+        }
+      } catch (error) {
+        display.innerText = 'Error 😵';
+      }
+    }
+
+    //キーボードでも使えるように（オプション）
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+        appendToDisplay(e.key);
+      }
+      else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+        appendToDisplay(e.key === '*' ? '×' : e.key === '/' ? '÷' : e.key);
+      }
+      else if (e.key === 'Enter' || e.key === '=') {
+        calculate();
+      }
+      else if (e.key === 'Backspace') {
+        deleteLast();
+      }
+      else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+        clearDisplay();
+      }
+    });
+  </script>
+
+</body>
+</html>
